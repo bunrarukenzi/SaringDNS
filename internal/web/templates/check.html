@@ -1,0 +1,7 @@
+{{define "content"}}
+<div class="head"><div><h1>Cek domain</h1><p class="sub">Lihat apakah sebuah domain diblokir dan oleh daftar mana</p></div></div>
+<form class="inline card" method="get" action="/check"><label for="d">Domain<input id="d" name="d" value="{{.D}}" placeholder="contoh.com" required></label><label for="ip">IP klien (opsional, untuk SafeSearch)<input id="ip" name="ip" value="{{.IP}}" placeholder="10.1.2.3" inputmode="decimal"></label><button class="primary">{{template "i-search"}}Cek</button></form>
+{{with .V}}<section class="card result" role="status"><b>{{.Name}}</b>
+{{if .Blocked}}<span class="tag blk">Diblokir</span><span>oleh daftar <b>{{.List}}</b></span>{{else if eq .List "whitelist"}}<span class="tag wl">Whitelist</span><span class="muted">cocok dengan {{.Match}}</span>{{else}}<span class="tag good">Tidak diblokir</span>{{end}}</section>{{end}}
+{{with .Safe}}<section class="card result" role="status"><span class="tag wl">SafeSearch</span><span>klien {{$.IP}} dibelokkan ke <b>{{.}}</b></span></section>{{end}}
+{{end}}

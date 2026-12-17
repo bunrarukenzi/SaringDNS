@@ -1,0 +1,6 @@
+{{define "content"}}<div class="card">
+<div class="brand"><span class="logo">{{template "i-logo"}}</span><span><b>saring</b><small>{{.ISP}} · DNS filter</small></span></div>
+<h1>Masuk ke dashboard</h1>
+<form method="post" action="/login">
+<label for="pw">Password admin<input id="pw" type="password" name="password" autocomplete="current-password" required autofocus></label>
+<button class="primary">Masuk</button></form></div>{{end}}

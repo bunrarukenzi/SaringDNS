@@ -1,0 +1,74 @@
+# Konfigurasi saring. Setelah mengubah file ini jalankan:
+#   saring render-config && systemctl restart dnsdist unbound saring
+
+isp:
+  name: "Nama ISP Anda"            # tampil di dashboard dan block page
+  logo_path: ""                    # opsional, path file PNG/SVG logo
+  contact_wa: ""                   # opsional, nomor WhatsApp CS, mis. 0812-3456-7890
+  contact_email: ""                # opsional, email CS
+  check_url: "https://trustpositif.komdigi.go.id"
+
+block:
+  mode: page                       # page | external | nxdomain
+  ipv4: "192.0.2.10"               # IP block page (server ini) untuk jawaban A
+  ipv6: ""                         # opsional, IP block page untuk AAAA (kosong = NODATA)
+  external_cname: ""               # mode external: arahkan ke host landing lain
+
+# Subnet yang boleh query. Default: jaringan privat, CGNAT, dan loopback.
+# Tambahkan prefix publik pelanggan Anda.
+acl:
+  - 10.0.0.0/8
+  - 172.16.0.0/12
+  - 192.168.0.0/16
+  - 100.64.0.0/10
+  - 127.0.0.0/8
+  - ::1/128
+  - fc00::/7
+
+rate_limit_qps: 500                # batas query per detik per IP klien (MikroTik pelanggan
+                                   # yang meneruskan DNS satu gedung butuh ruang besar)
+
+update:
+  source_url: "https://trustpositif.komdigi.go.id/assets/db/domains_isp"
+  interval: 6h
+  max_drop_percent: 30             # tolak daftar baru bila turun lebih dari ini
+  min_domains: 100000
+
+dashboard:
+  listen: ":9443"
+  allow: []                        # kosong = sama dengan acl
+  cert_file: ""                    # kosong = sertifikat self-signed otomatis
+  key_file: ""
+
+block_page:
+  listen_http: ":80"
+  listen_https: ":443"
+
+log:
+  sample_rate: 1                   # 1 = catat semua query; 10 = 1 dari 10
+  ring_size: 10000
+
+tuning:
+  dnsdist_threads: 0               # 0 = jumlah CPU
+  cache_entries: 500000
+
+dnssec:
+  enabled: true                    # false = unbound tidak memvalidasi (hanya untuk troubleshooting)
+
+# DNS terenkripsi (DoH di :443, DoT di :853). Butuh nama host publik yang
+# mengarah ke server ini dan port 80 terbuka dari internet (Let's Encrypt
+# HTTP-01). Saat aktif, :443 dipakai DoH dan halaman blokir hanya lewat HTTP.
+encrypted:
+  hostname: ""                     # mis. dns.contoh.id; kosong = mati
+  acme_email: ""                   # opsional, pemberitahuan dari Let's Encrypt
+  # acme_directory: "https://acme-staging-v02.api.letsencrypt.org/directory"  # uji coba dulu
+  cert_file: ""                    # opsional: sertifikat sendiri (ACME dimatikan)
+  key_file: ""
+
+# SafeSearch paksa untuk subnet tertentu. Default tidak mengenai siapa pun.
+# Paling mudah diatur dari dashboard (menu SafeSearch), berlaku tanpa restart.
+safesearch:
+  services: [google, youtube, bing, duckduckgo]
+  youtube_mode: moderate           # moderate | strict
+  subnets: []                      # CIDR di dalam acl, mis. ["10.20.0.0/24"]
+  all_clients: false

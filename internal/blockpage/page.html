@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Situs ini diblokir · {{.ISP}}</title>
+<style>
+:root{--bg:#f4f5f7;--card:#fff;--fg:#1b1f24;--muted:#5b6472;--line:#dde1e6;--warn:#9a5b00;--accent:#0b63ce}
+@media (prefers-color-scheme:dark){:root{--bg:#111418;--card:#1a1f25;--fg:#e8ebef;--muted:#9aa4b2;--line:#2c333c;--warn:#ffcf66;--accent:#6aa8ff}}
+body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:var(--bg);color:var(--fg);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:16px;box-sizing:border-box}
+main{max-width:560px;width:100%;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:28px}
+.brand{display:flex;align-items:center;gap:12px;margin-bottom:20px}.brand img{max-height:44px;max-width:160px}.brand b{font-size:17px}
+h1{font-size:22px;font-weight:600;margin:0 0 8px;color:var(--warn)}code{word-break:break-all;font-size:15px}
+ul{padding-left:20px;margin:16px 0}a{color:var(--accent)}footer{margin-top:20px;padding-top:14px;border-top:1px solid var(--line);color:var(--muted);font-size:14px}
+</style></head>
+<body><main>
+<div class="brand">{{if .Logo}}<img src="/_saring/logo" alt="Logo {{.ISP}}">{{end}}<b>{{.ISP}}</b></div>
+<h1>Situs ini diblokir</h1>
+<p>Domain <code>{{.Host}}</code> masuk daftar blokir (Trust Positif Komdigi atau daftar blokir {{.ISP}}), jadi aksesnya ditutup sesuai aturan yang berlaku.</p>
+<ul>
+<li>Cek status atau ajukan normalisasi di <a href="{{.CheckURL}}" rel="noopener">{{.CheckHost}}</a>.</li>
+{{if or .WA .Email}}<li>Merasa salah blokir? Hubungi kami{{if .WA}} lewat WhatsApp <a href="https://wa.me/{{.WALink}}" rel="noopener">{{.WA}}</a>{{end}}{{if .Email}}{{if .WA}} atau{{end}} email <a href="mailto:{{.Email}}">{{.Email}}</a>{{end}}.</li>{{end}}
+</ul>
+<footer>Waktu: {{.Time}} · IP Anda: {{.ClientIP}}</footer>
+</main></body></html>

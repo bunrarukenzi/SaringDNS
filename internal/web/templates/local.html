@@ -1,0 +1,12 @@
+{{define "content"}}
+<div class="head"><div><h1>DNS lokal</h1><p class="sub">Record untuk nama internal. Untuk PTR, isi nama dengan alamat IP.</p></div></div>
+<form class="inline card" method="post"><input type="hidden" name="csrf" value="{{.CSRF}}"><input type="hidden" name="action" value="add">
+<label for="n">Nama<input id="n" name="name" required placeholder="router.lan"></label>
+<label for="t">Tipe<select id="t" name="type"><option>A</option><option>AAAA</option><option>CNAME</option><option>PTR</option></select></label>
+<label for="v">Nilai<input id="v" name="value" required placeholder="10.0.0.1"></label>
+<label for="ttl">TTL<input id="ttl" name="ttl" type="number" min="1" max="86400" value="300"></label>
+<button class="primary">Tambah</button></form>
+<div class="tablewrap"><table><thead><tr><th>Nama</th><th>Tipe</th><th>Nilai</th><th>TTL</th><th class="act">Aksi</th></tr></thead><tbody>
+{{range .Records}}<tr><td>{{.Name}}</td><td>{{.Type}}</td><td>{{.Value}}</td><td>{{.TTL}}</td><td><form method="post"><input type="hidden" name="csrf" value="{{$.CSRF}}"><input type="hidden" name="action" value="remove"><input type="hidden" name="name" value="{{.Name}}"><input type="hidden" name="type" value="{{.Type}}"><button class="danger" aria-label="Hapus {{.Name}} {{.Type}}">Hapus</button></form></td></tr>
+{{else}}<tr><td colspan="5" class="empty">Belum ada record.</td></tr>{{end}}</tbody></table></div>
+{{end}}

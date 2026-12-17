@@ -1,0 +1,51 @@
+{{define "layout"}}<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{.Title}} · saring</title>
+<link rel="stylesheet" href="/static/uplot.min.css"><link rel="stylesheet" href="/static/app.css"></head>
+{{if .CSRF}}<body>
+<a class="skip" href="#isi">Lompat ke isi</a>
+<div class="shell">
+<nav class="side" id="side" aria-label="Menu utama">
+<a class="brand" href="/"><span class="logo">{{template "i-logo"}}</span><span><b>saring</b><small>{{.ISP}} · DNS filter</small></span></a>
+<div class="grp">Pantau</div>
+{{if eq .Page "status"}}<a class="nav on" href="/" aria-current="page">{{else}}<a class="nav" href="/">{{end}}{{template "i-pulse"}}Ringkasan</a>
+{{if eq .Page "logs"}}<a class="nav on" href="/logs" aria-current="page">{{else}}<a class="nav" href="/logs">{{end}}{{template "i-list"}}Log query</a>
+{{if eq .Page "check"}}<a class="nav on" href="/check" aria-current="page">{{else}}<a class="nav" href="/check">{{end}}{{template "i-search"}}Cek domain</a>
+<div class="grp">Kebijakan</div>
+{{if eq .Page "trustpositif"}}<a class="nav on" href="/trustpositif" aria-current="page">{{else}}<a class="nav" href="/trustpositif">{{end}}{{template "i-shield"}}Trust Positif</a>
+{{if eq .Page "whitelist"}}<a class="nav on" href="/lists/whitelist" aria-current="page">{{else}}<a class="nav" href="/lists/whitelist">{{end}}{{template "i-check"}}Whitelist</a>
+{{if eq .Page "custom"}}<a class="nav on" href="/lists/custom" aria-current="page">{{else}}<a class="nav" href="/lists/custom">{{end}}{{template "i-ban"}}Blokir tambahan</a>
+{{if eq .Page "safesearch"}}<a class="nav on" href="/safesearch" aria-current="page">{{else}}<a class="nav" href="/safesearch">{{end}}{{template "i-eye"}}SafeSearch</a>
+{{if eq .Page "blockpage"}}<a class="nav on" href="/blockpage" aria-current="page">{{else}}<a class="nav" href="/blockpage">{{end}}{{template "i-window"}}Halaman blokir</a>
+<div class="grp">Jaringan</div>
+{{if eq .Page "local"}}<a class="nav on" href="/local" aria-current="page">{{else}}<a class="nav" href="/local">{{end}}{{template "i-server"}}DNS lokal</a>
+{{if eq .Page "acl"}}<a class="nav on" href="/acl" aria-current="page">{{else}}<a class="nav" href="/acl">{{end}}{{template "i-net"}}Akses (ACL)</a>
+{{if eq .Page "encrypted"}}<a class="nav on" href="/encrypted" aria-current="page">{{else}}<a class="nav" href="/encrypted">{{end}}{{template "i-lock"}}DNS terenkripsi</a>
+<div class="grp">Akun</div>
+{{if eq .Page "password"}}<a class="nav on" href="/password" aria-current="page">{{else}}<a class="nav" href="/password">{{end}}{{template "i-lock"}}Password</a>
+<div class="health" id="health" role="status"><span class="dot"></span><b id="health-text">Memeriksa layanan…</b><small id="health-sub">dnsdist · unbound · saring</small></div>
+</nav>
+<div class="body">
+<header class="top">
+<button type="button" class="menu" id="menu" aria-controls="side" aria-expanded="false">{{template "i-menu"}}<span class="sr-only">Buka menu</span></button>
+<span class="crumb">saring / <b>{{.Title}}</b></span>
+<span class="pill" id="pill"><span class="dot"></span><span id="pill-text">Memuat status…</span></span>
+<form method="post" action="/logout"><input type="hidden" name="csrf" value="{{.CSRF}}"><button>{{template "i-out"}}Keluar</button></form>
+</header>
+<main id="isi">
+{{if .Msg}}<p class="alert info" role="status">{{.Msg}}</p>{{end}}
+{{if .Err}}<p class="alert err" role="alert">{{.Err}}</p>{{end}}
+{{template "content" .}}
+</main>
+</div>
+</div>
+<script src="/static/uplot.min.js"></script>
+<script src="/static/charts.js"></script>
+<script src="/static/app.js"></script>
+</body>{{else}}<body class="auth">
+<main id="isi" class="login">
+{{if .Msg}}<p class="alert info" role="status">{{.Msg}}</p>{{end}}
+{{if .Err}}<p class="alert err" role="alert">{{.Err}}</p>{{end}}
+{{template "content" .}}
+</main>
+</body>{{end}}</html>{{end}}

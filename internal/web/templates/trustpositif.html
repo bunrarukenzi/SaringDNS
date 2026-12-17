@@ -1,0 +1,28 @@
+{{define "content"}}
+{{with .U}}{{if .PendingCount}}<div class="alert warn" role="alert"><p>{{.PendingReason}}</p>
+<form method="post" action="/update/accept"><input type="hidden" name="csrf" value="{{$.CSRF}}"><button class="primary">Terima daftar ini ({{num .PendingCount}} domain)</button></form></div>{{end}}{{end}}
+<div class="head">
+<div><h1>Trust Positif</h1><p class="sub">Daftar blokir Komdigi, diperbarui otomatis tiap {{.Interval}}</p></div>
+<form class="actions" method="post" action="/update"><input type="hidden" name="csrf" value="{{.CSRF}}"><button class="primary">{{template "i-refresh"}}Update sekarang</button></form>
+</div>
+{{with .U}}
+<div class="grid">
+<div class="card metric"><span>Domain aktif</span><b>{{num .ActiveCount}}</b></div>
+<div class="card metric"><span>Perubahan update terakhir</span><b>{{if .PrevCount}}{{if gt $.Diff 0}}+{{end}}{{num $.Diff}}{{else}}—{{end}}</b></div>
+<div class="card metric"><span>Ditolak (public suffix)</span><b>{{num .PublicSuffixRejected}}</b></div>
+<div class="card metric"><span>Update terakhir berhasil</span><b>{{if .LastSuccess.IsZero}}belum pernah{{else}}<time datetime="{{iso .LastSuccess}}" data-f="dt">{{tgl .LastSuccess}}</time>{{end}}</b></div>
+</div>
+<section class="card">
+<div class="kv"><span>Percobaan terakhir</span><span>{{if .LastAttempt.IsZero}}—{{else}}<time datetime="{{iso .LastAttempt}}" data-f="full">{{tgl .LastAttempt}}</time>{{end}}</span></div>
+<div class="kv"><span>Update berikutnya</span><span>{{with $.Next}}<time datetime="{{iso .}}" data-f="dt">{{tgl .}}</time>{{else}}—{{end}}</span></div>
+<div class="kv"><span>Sumber</span><span><code>{{$.Source}}</code></span></div>
+{{if .LastError}}<div class="kv"><span>Error terakhir</span><span class="bad">{{.LastError}}</span></div>{{end}}
+</section>
+<h2 class="section">Riwayat update</h2>
+<div class="tablewrap"><table><thead><tr><th>Waktu</th><th>Hasil</th><th>Domain</th><th>Keterangan</th></tr></thead><tbody>
+{{range .History}}<tr><td><time datetime="{{iso .At}}" data-f="full">{{tgl .At}}</time></td>
+<td>{{if eq .Result "ok"}}<span class="tag good">Berhasil</span>{{else if eq .Result "unchanged"}}<span class="tag ok">Tidak berubah</span>{{else if eq .Result "rejected"}}<span class="tag warn">Ditolak</span>{{else}}<span class="tag blk">Gagal</span>{{end}}</td>
+<td>{{if .Count}}{{num .Count}}{{else}}—{{end}}</td><td>{{.Message}}</td></tr>
+{{else}}<tr><td colspan="4" class="empty">Belum ada riwayat. Riwayat tercatat mulai versi ini.</td></tr>{{end}}
+</tbody></table></div>
+{{end}}{{end}}

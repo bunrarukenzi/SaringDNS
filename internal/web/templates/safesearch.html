@@ -1,0 +1,20 @@
+{{define "content"}}
+<div class="head"><div><h1>SafeSearch</h1><p class="sub">Paksa mode aman Google, YouTube, Bing, dan DuckDuckGo untuk subnet tertentu (sekolah, kantor, paket keluarga). Pelanggan di luar daftar tidak terpengaruh. Perubahan langsung aktif tanpa restart.</p></div></div>
+<form class="card ss" method="post"><input type="hidden" name="csrf" value="{{.CSRF}}">
+<fieldset><legend>Layanan</legend>
+<label class="opt"><input type="checkbox" name="services" value="google"{{if .On.google}} checked{{end}}>Google (semua domain negara)</label>
+<label class="opt"><input type="checkbox" name="services" value="youtube"{{if .On.youtube}} checked{{end}}>YouTube</label>
+<label class="opt"><input type="checkbox" name="services" value="bing"{{if .On.bing}} checked{{end}}>Bing</label>
+<label class="opt"><input type="checkbox" name="services" value="duckduckgo"{{if .On.duckduckgo}} checked{{end}}>DuckDuckGo</label>
+</fieldset>
+<fieldset><legend>Mode YouTube</legend>
+<label class="opt"><input type="radio" name="youtube_mode" value="moderate"{{if eq .SS.YouTubeMode "moderate"}} checked{{end}}>Moderat <span class="muted">sebagian besar video tetap tampil</span></label>
+<label class="opt"><input type="radio" name="youtube_mode" value="strict"{{if eq .SS.YouTubeMode "strict"}} checked{{end}}>Ketat <span class="muted">hanya video yang dinilai aman</span></label>
+</fieldset>
+<label for="subnets">Subnet yang dikenai SafeSearch (satu CIDR per baris, harus di dalam ACL)<textarea id="subnets" name="subnets" placeholder="10.20.0.0/24">{{.Subnets}}</textarea></label>
+<fieldset><legend>Semua pelanggan</legend>
+<label class="opt"><input type="checkbox" name="all_clients" value="1"{{if .SS.AllClients}} checked{{end}}>Paksa ke semua pelanggan di ACL</label>
+<label class="opt"><input type="checkbox" name="confirm_all" value="ya"{{if .SS.AllClients}} checked{{end}}>Saya paham YouTube dan Google ikut dibatasi untuk semua pelanggan</label>
+</fieldset>
+<p><button class="primary">Simpan dan terapkan</button></p></form>
+{{end}}

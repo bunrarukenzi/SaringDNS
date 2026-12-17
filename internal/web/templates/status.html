@@ -1,0 +1,66 @@
+{{define "content"}}
+{{with .U}}{{if .PendingCount}}<div class="alert warn" role="alert"><p>{{.PendingReason}}</p>
+<form method="post" action="/update/accept"><input type="hidden" name="csrf" value="{{$.CSRF}}"><button class="primary">Terima daftar ini ({{.PendingCount}} domain)</button></form></div>{{end}}{{end}}
+{{if .StatsErr}}<p class="alert err" role="alert">dnsdist tidak bisa dihubungi: {{.StatsErr}}</p>{{end}}
+<div class="head">
+<div><h1>Ringkasan resolver</h1><p class="sub">{{.ISP}} · angka diperbarui tiap 5 detik</p></div>
+<div class="range" role="group" aria-label="Rentang grafik">
+<button type="button" data-range="15m" aria-pressed="false">15M</button><button type="button" data-range="1h" aria-pressed="true">1J</button><button type="button" data-range="24h" aria-pressed="false">24J</button><button type="button" data-range="7d" aria-pressed="false">7H</button>
+</div>
+</div>
+
+<section class="kpis" aria-label="Angka utama (rata-rata 60 detik terakhir)">
+<div class="card kpi"><span>Query per detik</span><div class="v" id="k-qps">—</div><span class="trend" id="t-qps">&nbsp;</span><div class="spark" id="s-qps"></div></div>
+<div class="card kpi"><span>Diblokir{{if .Estimate}} (perkiraan){{end}}</span><div class="v" id="k-blocked">—</div><span class="trend" id="t-blocked">&nbsp;</span><div class="spark" id="s-blocked"></div></div>
+<div class="card kpi"><span>Cache hit</span><div class="v" id="k-cache">—</div><span class="trend" id="t-cache">&nbsp;</span><div class="spark" id="s-cache"></div></div>
+<div class="card kpi"><span>Latensi rata-rata</span><div class="v" id="k-lat">—</div><span class="trend" id="t-lat">&nbsp;</span><div class="spark" id="s-lat"></div></div>
+<div class="card kpi wide"><span>DNSSEC</span><div class="v" id="k-dnssec">—</div><span class="trend" id="t-dnssec">&nbsp;</span><span class="trend muted" id="t-secure">&nbsp;</span></div>
+</section>
+
+<div class="row2">
+<section class="card">
+<div class="chhead"><div><h2>Trafik query</h2><p>Total, dijawab dari cache, dan diblokir (query/detik)</p></div>
+<div class="legend" aria-hidden="true"><span><i></i>Total</span><span><i class="c2"></i>Cache</span><span><i class="bad"></i>Diblokir</span></div></div>
+<div class="chart tall" id="ch-traffic" role="img" aria-label="Grafik trafik query, memuat data"></div>
+</section>
+<section class="card" aria-labelledby="tp-h">
+{{with .U}}<h2 id="tp-h">Trust Positif</h2>
+<div class="big" id="tp-active">{{num .ActiveCount}}</div><span class="muted">domain aktif</span>
+<div class="prog" aria-hidden="true"><i id="tp-prog"></i></div>
+<div class="kv"><span>Update terakhir</span><span id="tp-last">{{if .LastSuccess.IsZero}}belum pernah{{else}}<time datetime="{{iso .LastSuccess}}" data-f="dt">{{tgl .LastSuccess}}</time>{{end}}</span></div>
+<div class="kv"><span>Berikutnya</span><span id="tp-next">—</span></div>
+<div class="kv"><span>Perubahan</span><span id="tp-diff">—</span></div>
+<div class="kv"><span>Ditolak (public suffix)</span><span id="tp-ps">{{num .PublicSuffixRejected}}</span></div>
+{{if .LastError}}<p class="bad">Error terakhir: {{.LastError}}</p>{{end}}{{end}}
+<form class="inline" method="post" action="/update"><input type="hidden" name="csrf" value="{{.CSRF}}"><button class="primary">{{template "i-refresh"}}Update sekarang</button><a class="btn" href="/trustpositif">Riwayat</a></form>
+</section>
+</div>
+
+<div class="row3">
+<section class="card"><div class="chhead"><div><h2>Diblokir per daftar</h2><p>Jumlah query per batang{{if .Estimate}}, perkiraan dari sampel log 1:{{.SampleRate}}{{end}}</p></div>
+<div class="legend" aria-hidden="true"><span><i class="bad"></i>Trust Positif</span><span><i class="c3"></i>Tambahan</span></div></div>
+<div class="chart" id="ch-blocked" role="img" aria-label="Grafik query diblokir, memuat data"></div></section>
+<section class="card"><div class="chhead"><div><h2>Latensi resolver</h2><p>Rata-rata dan p95 (ms)</p></div>
+<div class="legend" aria-hidden="true"><span><i></i>Rata-rata</span><span><i class="c4"></i>p95</span></div></div>
+<div class="chart" id="ch-latency" role="img" aria-label="Grafik latensi, memuat data"></div></section>
+<section class="card"><div class="chhead"><div><h2>Resource server</h2><p>CPU dan RAM (%)</p></div>
+<div class="legend" aria-hidden="true"><span><i></i>CPU</span><span><i class="c2"></i>RAM</span></div></div>
+<div class="chart" id="ch-resource" role="img" aria-label="Grafik CPU dan RAM, memuat data"></div></section>
+</div>
+
+<div class="row2">
+<section class="card">
+<div class="chhead"><h2>Query terbaru</h2><span class="live off" id="live">Menyambung…</span>
+<span class="legend"><button type="button" id="pause" aria-pressed="false">Jeda</button><button type="button" id="only-blocked" aria-pressed="false">Hanya diblokir</button></span></div>
+<div class="tablewrap"><table class="feed"><thead><tr><th>Waktu</th><th>Klien</th><th>Domain</th><th>Tipe</th><th>Hasil</th></tr></thead>
+<tbody id="feed" aria-live="off"><tr><td colspan="5" class="empty">Menunggu query…</td></tr></tbody></table></div>
+<p class="muted"><a href="/logs">Buka log lengkap</a></p>
+</section>
+<section class="card">
+<h2>Paling sering diblokir</h2><p class="muted">sejak saring jalan</p>
+<ol class="bars" id="top-blocked"><li class="empty">Belum ada data</li></ol>
+<h2 class="section">Klien teraktif</h2><p class="muted">sejak saring jalan</p>
+<ol class="bars cl" id="top-clients"><li class="empty">Belum ada data</li></ol>
+</section>
+</div>
+{{end}}

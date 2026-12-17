@@ -1,0 +1,26 @@
+{{define "content"}}
+<div class="head">
+<div><h1>Halaman blokir</h1><p class="sub">Yang dilihat pelanggan saat membuka situs yang diblokir</p></div>
+{{if and (eq .B.Mode "page") .B.IPv4}}<a class="btn actions" href="http://{{.B.IPv4}}/" target="_blank" rel="noopener">Pratinjau</a>{{end}}
+</div>
+<div class="row2">
+<section class="card">
+<h2>Cara memblokir</h2>
+<p class="muted">Ubah lewat <code>block</code> di <code>/etc/saring/saring.yaml</code>, lalu jalankan <code>systemctl restart saring</code>.</p>
+<div class="kv"><span>Mode</span><span>{{if eq .B.Mode "page"}}Halaman blokir saring{{else if eq .B.Mode "external"}}CNAME ke halaman luar{{else if eq .B.Mode "nxdomain"}}NXDOMAIN (domain dianggap tidak ada){{else}}{{.B.Mode}}{{end}}</span></div>
+<div class="kv"><span>Alamat IPv4</span><span>{{with .B.IPv4}}<code>{{.}}</code>{{else}}—{{end}}</span></div>
+<div class="kv"><span>Alamat IPv6</span><span>{{with .B.IPv6}}<code>{{.}}</code>{{else}}—{{end}}</span></div>
+<div class="kv"><span>CNAME eksternal</span><span>{{with .B.ExternalCNAME}}<code>{{.}}</code>{{else}}—{{end}}</span></div>
+<div class="kv"><span>Server halaman blokir</span><span>{{if .BP.On}}aktif ({{.BP.ListenHTTP}}, {{.BP.ListenHTTPS}}){{else}}mati{{end}}</span></div>
+</section>
+<section class="card">
+<h2>Isi halaman</h2>
+<p class="muted">Diambil dari bagian <code>isp</code> di config.</p>
+<div class="kv"><span>Nama ISP</span><span>{{.ISPCfg.Name}}</span></div>
+<div class="kv"><span>WhatsApp</span><span>{{with .ISPCfg.ContactWA}}{{.}}{{else}}—{{end}}</span></div>
+<div class="kv"><span>Email</span><span>{{with .ISPCfg.ContactEmail}}{{.}}{{else}}—{{end}}</span></div>
+<div class="kv"><span>Tautan cek situs</span><span>{{with .ISPCfg.CheckURL}}<code>{{.}}</code>{{else}}—{{end}}</span></div>
+<div class="kv"><span>Logo</span><span>{{with .ISPCfg.LogoPath}}<code>{{.}}</code>{{else}}bawaan{{end}}</span></div>
+</section>
+</div>
+{{end}}

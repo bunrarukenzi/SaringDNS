@@ -1,0 +1,9 @@
+{{define "content"}}
+<div class="head"><div><h1>{{if eq .Kind "whitelist"}}Whitelist{{else}}Blokir tambahan{{end}}</h1>
+<p class="sub">{{if eq .Kind "whitelist"}}<code>contoh.com</code> hanya nama itu; <code>*.contoh.com</code> nama itu dan semua subdomain. Whitelist menang atas semua daftar blokir.{{else}}Domain di sini diblokir bersama semua subdomainnya.{{end}}</p></div></div>
+<form class="inline card" method="post"><input type="hidden" name="csrf" value="{{.CSRF}}"><input type="hidden" name="action" value="add">
+<label for="e">Domain<input id="e" name="entry" required placeholder="{{if eq .Kind "whitelist"}}*.contoh.com{{else}}contoh.com{{end}}"></label><button class="primary">Tambah</button></form>
+<div class="tablewrap"><table><thead><tr><th>Entri</th><th class="act">Aksi</th></tr></thead><tbody>
+{{range .Entries}}<tr><td>{{.}}</td><td><form method="post"><input type="hidden" name="csrf" value="{{$.CSRF}}"><input type="hidden" name="action" value="remove"><input type="hidden" name="entry" value="{{.}}"><button class="danger" aria-label="Hapus {{.}}">Hapus</button></form></td></tr>
+{{else}}<tr><td colspan="2" class="empty">Belum ada entri.</td></tr>{{end}}</tbody></table></div>
+{{end}}

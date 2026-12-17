@@ -1,0 +1,30 @@
+[Unit]
+Description=saring - filter DNS Trust Positif (dashboard, block page, updater)
+After=network-online.target unbound.service dnsdist.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+ExecStart=/usr/local/bin/saring -c /etc/saring/saring.yaml serve
+Restart=always
+RestartSec=3
+RuntimeDirectory=saring
+RuntimeDirectoryMode=0755
+# Jalan sebagai root karena butuh :80/:443, socket unbound-control, dan kunci
+# console dnsdist; dibatasi dengan sandbox systemd.
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+LockPersonality=true
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX AF_NETLINK
+ReadWritePaths=/var/lib/saring /etc/saring /etc/dnsdist /etc/unbound/unbound.conf.d /run/saring
+LimitNOFILE=65536
+
+[Install]
+WantedBy=multi-user.target

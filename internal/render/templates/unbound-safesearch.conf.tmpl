@@ -1,0 +1,9 @@
+# Dibuat oleh saring. Jangan diedit manual: ubah SafeSearch di dashboard atau saring.yaml.
+# Query dari 127.0.0.2 (pool dnsdist "safesearch") memakai view ini.
+view:
+    name: "safesearch"
+    view-first: yes
+{{- range .}}
+    local-zone: "{{.Name}}." redirect
+    local-data: "{{.Name}}. 300 IN CNAME {{.Target}}."
+{{- end}}

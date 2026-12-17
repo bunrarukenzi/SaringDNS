@@ -1,0 +1,6 @@
+{{define "content"}}
+<div class="head"><div><h1>Akses (ACL)</h1><p class="sub">Hanya subnet ini yang boleh query DNS. Satu CIDR per baris. Loopback (127.0.0.0/8, ::1) selalu diizinkan. Perubahan langsung aktif tanpa restart.</p></div></div>
+<form class="card" method="post"><input type="hidden" name="csrf" value="{{.CSRF}}">
+<label for="acl">Subnet yang diizinkan<textarea id="acl" name="acl" required>{{.ACL}}</textarea></label>
+<p><button class="primary">Simpan dan terapkan</button></p></form>
+{{end}}

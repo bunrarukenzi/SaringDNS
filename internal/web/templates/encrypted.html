@@ -1,0 +1,22 @@
+{{define "content"}}
+<div class="head"><div><h1>DNS terenkripsi</h1><p class="sub">DNS-over-HTTPS (DoH) dan DNS-over-TLS (DoT) untuk pelanggan, dengan sertifikat Let's Encrypt yang diperpanjang otomatis.</p></div></div>
+{{if .On}}{{with .St}}
+<section class="card">
+<div class="kv"><span>Nama host</span><b>{{.Host}}</b></div>
+<div class="kv"><span>Status</span>{{if .LastError}}<span class="bad">Error</span>{{else if .NotAfter.IsZero}}<span class="warn">Menunggu sertifikat</span>{{else}}<span class="ok">Aktif</span>{{end}}</div>
+<div class="kv"><span>Sertifikat berlaku sampai</span><span>{{if .NotAfter.IsZero}}—{{else}}<time datetime="{{iso .NotAfter}}" data-f="dt">{{tgl .NotAfter}}</time>{{end}}</span></div>
+{{if not .LastTry.IsZero}}<div class="kv"><span>Pemeriksaan terakhir</span><span><time datetime="{{iso .LastTry}}" data-f="dt">{{tgl .LastTry}}</time></span></div>{{end}}
+{{if .LastError}}<p class="bad">Error terakhir: {{.LastError}}</p>{{end}}
+</section>
+<section class="card">
+<h2>Cara memakai</h2>
+<div class="kv"><span>Android 9+ (Private DNS)</span><code>{{.Host}}</code></div>
+<div class="kv"><span>Chrome, Edge, Firefox (DNS aman, penyedia khusus)</span><code>https://{{.Host}}/dns-query</code></div>
+<div class="kv"><span>iPhone, iPad, macOS</span><span>pasang profil konfigurasi DoH dengan URL <code>https://{{.Host}}/dns-query</code></span></div>
+<div class="kv"><span>Router atau aplikasi DoT</span><code>{{.Host}}:853</code></div>
+<p class="muted">Hanya klien di ACL yang dilayani, sama seperti DNS biasa.</p>
+</section>
+{{end}}{{else}}
+<section class="card"><p>DNS terenkripsi belum dinyalakan. Isi <code>encrypted.hostname</code> di <code>/etc/saring/saring.yaml</code> dengan nama host yang mengarah ke server ini (mis. <code>dns.contoh.id</code>), pastikan port 80, 443, dan 853 terbuka dari internet, lalu restart saring: <code>systemctl restart saring</code>.</p></section>
+{{end}}
+{{end}}

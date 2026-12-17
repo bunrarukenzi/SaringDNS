@@ -1,0 +1,98 @@
+-- Dibuat oleh saring. Jangan diedit manual: ubah /etc/saring/saring.yaml lalu jalankan `saring render-config`.
+
+-- Listener: satu socket per thread (reusePort) untuk IPv4 dan IPv6.
+setLocal("0.0.0.0:53", {reusePort=true})
+addLocal("[::]:53", {reusePort=true})
+for i = 2, {{.Threads}} do
+  addLocal("0.0.0.0:53", {reusePort=true})
+  addLocal("[::]:53", {reusePort=true})
+end
+{{- if .TLS}}
+
+-- DNS terenkripsi (DoH dan DoT). Ditulis hanya bila file sertifikat ada.
+{{- range .DoH}}
+addDOHLocal({{lua .}}, {{lua $.TLS.Cert}}, {{lua $.TLS.Key}}, "/dns-query", {reusePort=true})
+{{- end}}
+{{- range .DoT}}
+addTLSLocal({{lua .}}, {{lua $.TLS.Cert}}, {{lua $.TLS.Key}}, {reusePort=true})
+{{- end}}
+{{- end}}
+
+setACL({ {{range $i, $c := .ACL}}{{if $i}}, {{end}}{{lua $c}}{{end}} })
+
+controlSocket("127.0.0.1:5199")
+setKey({{lua .Secrets.ConsoleKey}})
+setConsoleACL("127.0.0.1/32")
+webserver("127.0.0.1:8083")
+setWebserverConfig({apiKey={{lua .Secrets.WebAPIKey}}, acl="127.0.0.1/32"})
+
+newServer({address="127.0.0.1:5300", name="unbound"})
+setMaxUDPOutstanding(65535)
+getPool(""):setCache(newPacketCache({{.Cfg.Tuning.CacheEntries}}, {maxTTL=86400, minTTL=0}))
+
+-- Daftar (CDB, dimuat ulang otomatis tiap 60 detik bila file berganti).
+local wlExact  = newCDBKVStore({{lua .Files.WhitelistExact}}, 60)
+local wlSuffix = newCDBKVStore({{lua .Files.WhitelistSuffix}}, 60)
+local custom   = newCDBKVStore({{lua .Files.Custom}}, 60)
+local trust    = newCDBKVStore({{lua .Files.TrustPositif}}, 60)
+
+-- 1. Rate-limit per IP klien.
+addAction(MaxQPSIPRule({{.Cfg.RateLimitQPS}}), DropAction())
+
+-- 1b. SafeSearch: nama kandidat tetap; layanan aktif, subnet, dan "semua
+-- pelanggan" diganti live lewat console (variabel global saringSafe*).
+-- Domain yang diblokir tetap diblokir; whitelist tidak melepas SafeSearch.
+newServer({address="127.0.0.1:5300", source="127.0.0.2", name="unbound-safesearch", pool="safesearch"})
+getPool("safesearch"):setCache(newPacketCache(20000, {maxTTL=86400, minTTL=0}))
+saringSafeNames = newDNSNameSet()
+for _, n in ipairs({ {{- luaList .SafeOn -}} }) do saringSafeNames:add(newDNSName(n)) end
+saringSafeClients = newNMG()
+{{- range .Cfg.SafeSearch.Subnets}}
+saringSafeClients:addMask({{lua .}})
+{{- end}}
+saringSafeAll = {{.Cfg.SafeSearch.AllClients}}
+local safeCandidates = newDNSNameSet()
+for _, n in ipairs({ {{- luaList .SafeAll -}} }) do safeCandidates:add(newDNSName(n)) end
+local isSafe = AndRule({
+  QNameSetRule(safeCandidates),
+  NotRule(KeyValueStoreLookupRule(custom, KeyValueLookupKeySuffix(1, false))),
+  NotRule(KeyValueStoreLookupRule(trust, KeyValueLookupKeySuffix(1, false))),
+  LuaRule(function(dq) return saringSafeNames:check(dq.qname) and (saringSafeAll or saringSafeClients:match(dq.remoteaddr)) end),
+})
+addAction(isSafe, SetTagAction("list", "safesearch"))
+addAction(TagRule("list", "safesearch"), PoolAction("safesearch"))
+
+-- 2. Whitelist menang atas semua blocklist.
+local isWhitelisted = OrRule({
+  KeyValueStoreLookupRule(wlExact, KeyValueLookupKeyQName(false)),
+  KeyValueStoreLookupRule(wlSuffix, KeyValueLookupKeySuffix(1, false)),
+})
+addAction(isWhitelisted, SetTagAction("list", "whitelist"))
+addAction(isWhitelisted, AllowAction())
+
+-- 3. Blocklist: custom dulu, lalu Trust Positif. Wajib wireFormat=false (kunci teks).
+addAction(AndRule({NotRule(TagRule("list")), KeyValueStoreLookupRule(custom, KeyValueLookupKeySuffix(1, false))}), SetTagAction("list", "custom"))
+addAction(AndRule({NotRule(TagRule("list")), KeyValueStoreLookupRule(trust, KeyValueLookupKeySuffix(1, false))}), SetTagAction("list", "trustpositif"))
+local isBlocked = TagRule("list")
+{{- if eq .Cfg.Block.Mode "nxdomain"}}
+addAction(isBlocked, RCodeAction(DNSRCode.NXDOMAIN))
+{{- else if and (eq .Cfg.Block.Mode "external") .Cfg.Block.ExternalCNAME}}
+addAction(AndRule({isBlocked, OrRule({QTypeRule(DNSQType.A), QTypeRule(DNSQType.AAAA)})}), SpoofCNAMEAction({{lua .Cfg.Block.ExternalCNAME}}, {ttl=300}))
+{{- else}}
+addAction(AndRule({isBlocked, QTypeRule(DNSQType.A)}), SpoofAction({ {{- lua .Cfg.Block.IPv4 -}} }, {ttl=300}))
+{{- if .Cfg.Block.IPv6}}
+addAction(AndRule({isBlocked, QTypeRule(DNSQType.AAAA)}), SpoofAction({ {{- lua .Cfg.Block.IPv6 -}} }, {ttl=300}))
+{{- end}}
+{{- end}}
+-- Semua qtype lain (HTTPS/SVCB, MX, TXT, AAAA tanpa IPv6 blok, ...) dijawab NODATA.
+addAction(isBlocked, NegativeAndSOAAction(false, "blocked.saring.", 300, "ns.blocked.saring.", "hostmaster.blocked.saring.", 1, 3600, 600, 604800, 300))
+
+-- 4. Log query lewat dnstap ke saring (best effort; dnsdist tidak menunggu).
+local tap = newFrameStreamUnixLogger({{lua .Cfg.Paths.DnstapSocket}})
+local function tapExtra(dr, msg)
+  local t = dr:getTag("list")
+  if t ~= nil and t ~= "" then msg:setExtra(t) end
+end
+local sample = {{if eq .Cfg.Log.SampleRate 1}}AllRule(){{else}}ProbaRule({{.Proba}}){{end}}
+addResponseAction(sample, DnstapLogResponseAction("saring", tap, tapExtra))
+addSelfAnsweredResponseAction(sample, DnstapLogResponseAction("saring", tap, tapExtra))

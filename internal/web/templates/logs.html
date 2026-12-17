@@ -1,0 +1,28 @@
+{{define "content"}}
+<div class="head"><div><h1>Log query</h1><p class="sub">Query terbaru dari dnstap (sesuai sampling di config)</p></div></div>
+<form class="inline card" method="get" action="/logs">
+<label for="only">Hasil<select id="only" name="only">
+<option value=""{{if eq .F.Only ""}} selected{{end}}>Semua</option>
+<option value="blocked"{{if eq .F.Only "blocked"}} selected{{end}}>Diblokir</option>
+<option value="whitelist"{{if eq .F.Only "whitelist"}} selected{{end}}>Whitelist</option></select></label>
+<label for="client">Awalan IP klien<input id="client" name="client" value="{{.F.Client}}" placeholder="100.64."></label>
+<label for="q">Domain berisi<input id="q" name="q" value="{{.F.Q}}" placeholder="contoh"></label>
+<button class="primary">Terapkan</button>{{if or .F.Only .F.Client .F.Q}}<a class="btn" href="/logs">Reset</a>{{end}}
+</form>
+<section class="card">
+<div class="chhead"><h2>Query terbaru</h2><span class="live off" id="live">Menyambung…</span>
+<span class="legend"><button type="button" id="pause" aria-pressed="false">Jeda</button></span></div>
+<div class="tablewrap"><table class="feed"><thead><tr><th>Waktu</th><th>Klien</th><th>Domain</th><th>Tipe</th><th>Hasil</th></tr></thead>
+<tbody id="logfeed" data-only="{{.F.Only}}" data-client="{{.F.Client}}" data-q="{{.F.Q}}">
+{{range .Recent}}<tr><td><time datetime="{{iso .Time}}" data-f="time">{{jam .Time}}</time></td><td>{{.Client}}</td><td>{{.Name}}</td><td>{{.QType}}</td>
+<td>{{if .Blocked}}<span class="tag blk">Diblokir · {{if eq .List "custom"}}tambahan{{else}}TP{{end}}</span>{{else if eq .List "whitelist"}}<span class="tag wl">Whitelist</span>{{else}}<span class="tag ok">{{.RCode}}</span>{{end}}</td></tr>
+{{else}}<tr><td colspan="5" class="empty">Belum ada query yang cocok.</td></tr>{{end}}
+</tbody></table></div>
+</section>
+<div class="row2 section">
+<section class="card"><h2>Domain paling sering diblokir</h2><p class="muted">sejak saring jalan</p>
+<div class="tablewrap"><table><thead><tr><th>Domain</th><th>Jumlah</th></tr></thead><tbody>{{range .TopBlocked}}<tr><td>{{.Key}}</td><td>{{.N}}</td></tr>{{else}}<tr><td colspan="2" class="empty">Belum ada.</td></tr>{{end}}</tbody></table></div></section>
+<section class="card"><h2>Klien paling aktif</h2><p class="muted">sejak saring jalan</p>
+<div class="tablewrap"><table><thead><tr><th>IP</th><th>Query</th></tr></thead><tbody>{{range .TopClients}}<tr><td>{{.Key}}</td><td>{{.N}}</td></tr>{{else}}<tr><td colspan="2" class="empty">Belum ada.</td></tr>{{end}}</tbody></table></div></section>
+</div>
+{{end}}
