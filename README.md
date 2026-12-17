@@ -6,6 +6,25 @@ bermerek ISP sendiri.
 
 *English summary below.*
 
+## Tampilan
+
+Semua screenshot memakai data contoh, bukan trafik pelanggan asli.
+
+![Ringkasan resolver: query per detik, persentase diblokir, cache hit, latensi, status DNSSEC, dan grafik trafik 24 jam](docs/img/ringkasan.png)
+
+<table>
+<tr>
+<td width="50%"><img src="docs/img/log.png" alt="Log query live: waktu, IP klien, domain, tipe, dan hasil"><br><b>Log query</b> live, bisa disaring per IP klien dan domain</td>
+<td width="50%"><img src="docs/img/trustpositif.png" alt="Halaman Trust Positif: jumlah domain aktif dan riwayat update"><br><b>Trust Positif</b>: jumlah domain aktif dan riwayat update otomatis</td>
+</tr>
+<tr>
+<td><img src="docs/img/safesearch.png" alt="Pengaturan SafeSearch per subnet untuk Google, YouTube, Bing, dan DuckDuckGo"><br><b>SafeSearch</b> per subnet: Google, YouTube, Bing, DuckDuckGo</td>
+<td><img src="docs/img/doh.png" alt="Status DNS terenkripsi (DoH dan DoT) beserta cara pakai di Android, browser, dan iPhone"><br><b>DNS terenkripsi</b> (DoH/DoT) dengan sertifikat Let's Encrypt otomatis</td>
+</tr>
+</table>
+
+![Halaman blokir yang dilihat pelanggan saat membuka situs yang diblokir](docs/img/blokir.png)
+
 ## Cara kerja
 
 ```
