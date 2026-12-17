@@ -16,8 +16,8 @@ import (
 	"strings"
 	"sync"
 
-	"saring/internal/domains"
-	"saring/internal/fsutil"
+	"github.com/bunrarukenzi/SaringDNS/internal/domains"
+	"github.com/bunrarukenzi/SaringDNS/internal/fsutil"
 )
 
 type Record struct {

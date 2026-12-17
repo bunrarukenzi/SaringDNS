@@ -11,9 +11,9 @@ import (
 	"testing"
 	"time"
 
-	"saring/internal/cdbstore"
-	"saring/internal/config"
-	"saring/internal/state"
+	"github.com/bunrarukenzi/SaringDNS/internal/cdbstore"
+	"github.com/bunrarukenzi/SaringDNS/internal/config"
+	"github.com/bunrarukenzi/SaringDNS/internal/state"
 )
 
 func list(n int, prefix string) string {

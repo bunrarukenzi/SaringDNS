@@ -7,7 +7,7 @@ import (
 	"math"
 	"os"
 
-	"saring/internal/fsutil"
+	"github.com/bunrarukenzi/SaringDNS/internal/fsutil"
 )
 
 // Format metrics.bin (little endian):

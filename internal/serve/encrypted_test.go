@@ -10,7 +10,7 @@ import (
 	"testing"
 	"time"
 
-	"saring/internal/config"
+	"github.com/bunrarukenzi/SaringDNS/internal/config"
 )
 
 func TestServeEncryptedSkipsBlockPageHTTPS(t *testing.T) {

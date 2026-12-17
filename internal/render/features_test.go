@@ -14,7 +14,7 @@ import (
 	"testing"
 	"time"
 
-	"saring/internal/config"
+	"github.com/bunrarukenzi/SaringDNS/internal/config"
 )
 
 func dnsdistOut(t *testing.T, c *config.Config, tls *TLSFiles) string {

@@ -12,9 +12,9 @@ import (
 	"testing"
 	"time"
 
-	"saring/internal/auth"
-	"saring/internal/config"
-	"saring/internal/state"
+	"github.com/bunrarukenzi/SaringDNS/internal/auth"
+	"github.com/bunrarukenzi/SaringDNS/internal/config"
+	"github.com/bunrarukenzi/SaringDNS/internal/state"
 )
 
 func freePort(t *testing.T) string {

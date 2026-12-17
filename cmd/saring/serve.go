@@ -12,10 +12,10 @@ import (
 
 	"golang.org/x/term"
 
-	"saring/internal/auth"
-	"saring/internal/config"
-	"saring/internal/serve"
-	"saring/internal/state"
+	"github.com/bunrarukenzi/SaringDNS/internal/auth"
+	"github.com/bunrarukenzi/SaringDNS/internal/config"
+	"github.com/bunrarukenzi/SaringDNS/internal/serve"
+	"github.com/bunrarukenzi/SaringDNS/internal/state"
 )
 
 func cmdServe(ctx context.Context, cfgPath string) error {

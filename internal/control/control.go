@@ -6,8 +6,8 @@ import (
 	"fmt"
 	"strings"
 
-	"saring/internal/config"
-	"saring/internal/localdns"
+	"github.com/bunrarukenzi/SaringDNS/internal/config"
+	"github.com/bunrarukenzi/SaringDNS/internal/localdns"
 )
 
 // ACLCommand membangun ekspresi Lua setACL dari daftar CIDR yang sudah divalidasi.

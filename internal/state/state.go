@@ -10,7 +10,7 @@ import (
 	"sync"
 	"time"
 
-	"saring/internal/fsutil"
+	"github.com/bunrarukenzi/SaringDNS/internal/fsutil"
 )
 
 type UpdateStatus struct {

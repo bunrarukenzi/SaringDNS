@@ -14,9 +14,9 @@ import (
 	"testing"
 	"time"
 
-	"saring/internal/metrics"
-	"saring/internal/querylog"
-	"saring/internal/state"
+	"github.com/bunrarukenzi/SaringDNS/internal/metrics"
+	"github.com/bunrarukenzi/SaringDNS/internal/querylog"
+	"github.com/bunrarukenzi/SaringDNS/internal/state"
 )
 
 func TestMetricsAPIRequiresLogin(t *testing.T) {

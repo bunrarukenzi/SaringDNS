@@ -1,4 +1,4 @@
-module saring
+module github.com/bunrarukenzi/SaringDNS
 
 go 1.26.0
 

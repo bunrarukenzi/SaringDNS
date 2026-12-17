@@ -11,8 +11,8 @@ import (
 	"strings"
 	"time"
 
-	"saring/internal/auth"
-	"saring/internal/config"
+	"github.com/bunrarukenzi/SaringDNS/internal/auth"
+	"github.com/bunrarukenzi/SaringDNS/internal/config"
 )
 
 //go:embed page.html

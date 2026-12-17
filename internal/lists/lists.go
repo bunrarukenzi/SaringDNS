@@ -12,10 +12,10 @@ import (
 	"strings"
 	"sync"
 
-	"saring/internal/cdbstore"
-	"saring/internal/domains"
-	"saring/internal/fsutil"
-	"saring/internal/render"
+	"github.com/bunrarukenzi/SaringDNS/internal/cdbstore"
+	"github.com/bunrarukenzi/SaringDNS/internal/domains"
+	"github.com/bunrarukenzi/SaringDNS/internal/fsutil"
+	"github.com/bunrarukenzi/SaringDNS/internal/render"
 )
 
 type Kind string

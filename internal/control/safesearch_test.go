@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"saring/internal/config"
+	"github.com/bunrarukenzi/SaringDNS/internal/config"
 )
 
 func ss(services []string, mode string, subnets ...string) config.SafeSearch {

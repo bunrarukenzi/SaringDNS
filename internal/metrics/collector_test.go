@@ -9,8 +9,8 @@ import (
 	"testing"
 	"time"
 
-	"saring/internal/dnsdistapi"
-	"saring/internal/querylog"
+	"github.com/bunrarukenzi/SaringDNS/internal/dnsdistapi"
+	"github.com/bunrarukenzi/SaringDNS/internal/querylog"
 )
 
 type fakeDNS struct {

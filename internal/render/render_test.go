@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"saring/internal/config"
+	"github.com/bunrarukenzi/SaringDNS/internal/config"
 )
 
 var update = flag.Bool("update", false, "tulis ulang file golden")

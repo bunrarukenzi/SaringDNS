@@ -4,8 +4,8 @@ import (
 	"reflect"
 	"testing"
 
-	"saring/internal/cdbstore"
-	"saring/internal/render"
+	"github.com/bunrarukenzi/SaringDNS/internal/cdbstore"
+	"github.com/bunrarukenzi/SaringDNS/internal/render"
 )
 
 func mustVerdict(t *testing.T, dir, name string) Verdict {

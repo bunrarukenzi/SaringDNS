@@ -18,7 +18,7 @@ import (
 
 	"golang.org/x/crypto/acme"
 
-	"saring/internal/fsutil"
+	"github.com/bunrarukenzi/SaringDNS/internal/fsutil"
 )
 
 const challengePrefix = "/.well-known/acme-challenge/"

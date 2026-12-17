@@ -9,8 +9,8 @@ import (
 	"testing"
 	"time"
 
-	"saring/internal/acme"
-	"saring/internal/config"
+	"github.com/bunrarukenzi/SaringDNS/internal/acme"
+	"github.com/bunrarukenzi/SaringDNS/internal/config"
 )
 
 func errOf(w interface{ Header() http.Header }) string {

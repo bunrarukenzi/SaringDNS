@@ -7,9 +7,9 @@ import (
 	"slices"
 	"strings"
 
-	"saring/internal/config"
-	"saring/internal/localdns"
-	"saring/internal/safesearch"
+	"github.com/bunrarukenzi/SaringDNS/internal/config"
+	"github.com/bunrarukenzi/SaringDNS/internal/localdns"
+	"github.com/bunrarukenzi/SaringDNS/internal/safesearch"
 )
 
 // SafeSearchCommand membangun Lua yang mengganti variabel global SafeSearch

@@ -17,8 +17,8 @@ import (
 	"syscall"
 	"text/template"
 
-	"saring/internal/config"
-	"saring/internal/safesearch"
+	"github.com/bunrarukenzi/SaringDNS/internal/config"
+	"github.com/bunrarukenzi/SaringDNS/internal/safesearch"
 )
 
 //go:embed templates/*.tmpl

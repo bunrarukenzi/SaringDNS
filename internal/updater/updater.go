@@ -14,11 +14,11 @@ import (
 	"sync"
 	"time"
 
-	"saring/internal/cdbstore"
-	"saring/internal/config"
-	"saring/internal/domains"
-	"saring/internal/fsutil"
-	"saring/internal/state"
+	"github.com/bunrarukenzi/SaringDNS/internal/cdbstore"
+	"github.com/bunrarukenzi/SaringDNS/internal/config"
+	"github.com/bunrarukenzi/SaringDNS/internal/domains"
+	"github.com/bunrarukenzi/SaringDNS/internal/fsutil"
+	"github.com/bunrarukenzi/SaringDNS/internal/state"
 )
 
 const (

@@ -5,7 +5,7 @@ import (
 	"reflect"
 	"testing"
 
-	"saring/internal/config"
+	"github.com/bunrarukenzi/SaringDNS/internal/config"
 )
 
 func has(rs []Rewrite, name, target string) bool {

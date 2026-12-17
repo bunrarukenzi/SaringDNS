@@ -14,15 +14,15 @@ import (
 
 	"fmt"
 
-	"saring/internal/auth"
-	"saring/internal/cdbstore"
-	"saring/internal/config"
-	"saring/internal/localdns"
-	"saring/internal/metrics"
-	"saring/internal/querylog"
-	"saring/internal/render"
-	"saring/internal/state"
-	"saring/internal/updater"
+	"github.com/bunrarukenzi/SaringDNS/internal/auth"
+	"github.com/bunrarukenzi/SaringDNS/internal/cdbstore"
+	"github.com/bunrarukenzi/SaringDNS/internal/config"
+	"github.com/bunrarukenzi/SaringDNS/internal/localdns"
+	"github.com/bunrarukenzi/SaringDNS/internal/metrics"
+	"github.com/bunrarukenzi/SaringDNS/internal/querylog"
+	"github.com/bunrarukenzi/SaringDNS/internal/render"
+	"github.com/bunrarukenzi/SaringDNS/internal/state"
+	"github.com/bunrarukenzi/SaringDNS/internal/updater"
 )
 
 type fakeExec struct{ calls [][]string }

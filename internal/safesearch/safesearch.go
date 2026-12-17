@@ -8,7 +8,7 @@ import (
 	"slices"
 	"strings"
 
-	"saring/internal/config"
+	"github.com/bunrarukenzi/SaringDNS/internal/config"
 )
 
 // Rewrite: Name dijawab sebagai CNAME ke Target (keduanya tanpa titik akhir).

@@ -8,12 +8,12 @@ import (
 	"net/netip"
 	"path/filepath"
 
-	"saring/internal/config"
-	"saring/internal/lists"
-	"saring/internal/render"
-	"saring/internal/safesearch"
-	"saring/internal/state"
-	"saring/internal/updater"
+	"github.com/bunrarukenzi/SaringDNS/internal/config"
+	"github.com/bunrarukenzi/SaringDNS/internal/lists"
+	"github.com/bunrarukenzi/SaringDNS/internal/render"
+	"github.com/bunrarukenzi/SaringDNS/internal/safesearch"
+	"github.com/bunrarukenzi/SaringDNS/internal/state"
+	"github.com/bunrarukenzi/SaringDNS/internal/updater"
 )
 
 func openUpdater(cfgPath string) (*config.Config, *updater.Updater, error) {
